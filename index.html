@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kostenschätzung · Dokumenten-Assistent · asuno</title>
+<style>
+  :root {
+    --bg:        #ffffff;
+    --surface:   #f6f7f9;
+    --surface-2: #fbfbfc;
+    --line:      #e6e8ec;
+    --line-soft: #eef0f3;
+    --ink:       #0c0d10;
+    --ink-2:     #5b616e;
+    --ink-3:     #9aa0ab;
+    --accent:    #4f6ef0;
+    --accent-soft:#eaeefd;
+    --accent-ink:#3654d6;
+    --radius:    16px;
+    --radius-sm: 10px;
+    --shadow:    0 1px 2px rgba(16,18,27,.04), 0 8px 28px rgba(16,18,27,.05);
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { background: var(--bg); color: var(--ink); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+
+  body { line-height: 1.45; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* ---------- Header ---------- */
+  header.top {
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,.85);
+    backdrop-filter: saturate(180%) blur(8px);
+    position: sticky; top: 0; z-index: 20;
+  }
+  .top-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { height: 30px; width: auto; display: block; }
+  .brand .sep { width: 1px; height: 26px; background: var(--line); }
+  .brand .ctx { font-size: 13px; color: var(--ink-2); font-weight: 500; letter-spacing: .01em; }
+  .top-meta { font-size: 12.5px; color: var(--ink-3); font-weight: 500; }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 46px 0 26px; }
+  .hero h1 { font-size: 30px; font-weight: 650; letter-spacing: -.02em; line-height: 1.15; }
+  .hero p { margin-top: 10px; max-width: 620px; font-size: 15px; color: var(--ink-2); }
+
+  /* ---------- Layout ---------- */
+  .grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 26px; padding-bottom: 64px; align-items: start; }
+
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .card-pad { padding: 26px 26px 28px; }
+
+  .card-title { font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .card-sub { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+
+  /* ---------- Model selector ---------- */
+  .seg-label { display: flex; align-items: baseline; justify-content: space-between; margin: 22px 0 12px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .seg button {
+    appearance: none; cursor: pointer; text-align: left;
+    border: 1px solid var(--line); background: var(--surface-2);
+    border-radius: var(--radius-sm); padding: 13px 14px;
+    font-family: inherit; transition: all .15s ease; position: relative;
+  }
+  .seg button:hover { border-color: #d4d8df; background: #fff; }
+  .seg button .m-name { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+  .seg button .m-tag { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; }
+  .seg button .m-price { font-size: 12px; color: var(--ink-2); margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .seg button[aria-pressed="true"] {
+    border-color: var(--accent); background: var(--accent-soft);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .seg button[aria-pressed="true"] .m-tag { color: var(--accent-ink); font-weight: 600; }
+  .badge-chosen {
+    position: absolute; top: 10px; right: 10px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--accent-ink); background: #fff; border: 1px solid var(--accent);
+    border-radius: 999px; padding: 2px 7px;
+  }
+
+  /* ---------- Sliders ---------- */
+  .sliders { margin-top: 26px; display: flex; flex-direction: column; gap: 24px; }
+  .ctrl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .ctrl-name { font-size: 14px; font-weight: 550; color: var(--ink); }
+  .ctrl-val { font-size: 16px; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .ctrl-val small { font-size: 12px; font-weight: 500; color: var(--ink-3); margin-left: 3px; }
+
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 4px; margin-top: 12px;
+    background: var(--line); border-radius: 999px; outline: none; cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; border: 1.5px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(16,18,27,.18); transition: transform .12s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.12); }
+  input[type="range"]::-webkit-slider-thumb:active { background: var(--accent); }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 1.5px solid var(--accent);
+    box-shadow: 0 1px 4px rgba(16,18,27,.18); cursor: pointer;
+  }
+  .ctrl-hint { font-size: 11.5px; color: var(--ink-3); margin-top: 8px; }
+
+  .reset-row { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line-soft); display: flex; align-items: center; justify-content: space-between; }
+  .reset-note { font-size: 12px; color: var(--ink-3); }
+  .btn-reset {
+    appearance: none; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 550;
+    color: var(--ink-2); background: var(--surface); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 14px; transition: all .15s ease;
+  }
+  .btn-reset:hover { background: #fff; border-color: #d4d8df; color: var(--ink); }
+
+  /* ---------- Results ---------- */
+  .result { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 18px; }
+
+  .total-card { background: var(--ink); color: #fff; border-radius: var(--radius); padding: 26px 26px 24px; overflow: hidden; position: relative; }
+  .total-card .lbl { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+  .total-card .big { font-size: 44px; font-weight: 680; letter-spacing: -.03em; margin-top: 6px; font-variant-numeric: tabular-nums; line-height: 1; }
+  .total-card .big small { font-size: 17px; font-weight: 500; color: rgba(255,255,255,.6); letter-spacing: 0; }
+  .total-card .once { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); display: flex; align-items: baseline; justify-content: space-between; }
+  .total-card .once .k { font-size: 13px; color: rgba(255,255,255,.6); }
+  .total-card .once .v { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
+  .chip .k { font-size: 11px; color: var(--ink-3); font-weight: 550; }
+  .chip .v { font-size: 17px; font-weight: 650; margin-top: 3px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+  .breakdown .card-pad { padding: 22px 24px 24px; }
+  .bd-group-title { font-size: 11.5px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); margin: 18px 0 10px; }
+  .bd-group-title:first-child { margin-top: 0; }
+  .bd-row { display: flex; align-items: baseline; justify-content: space-between; padding: 7px 0; font-size: 13.5px; }
+  .bd-row .k { color: var(--ink-2); }
+  .bd-row .v { font-weight: 550; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .bd-sub { border-top: 1px solid var(--line-soft); margin-top: 6px; padding-top: 10px; }
+  .bd-sub .k { font-weight: 600; color: var(--ink); }
+  .bd-total { border-top: 1.5px solid var(--ink); margin-top: 12px; padding-top: 12px; }
+  .bd-total .k { font-size: 14px; font-weight: 650; color: var(--ink); }
+  .bd-total .v { font-size: 17px; font-weight: 700; color: var(--ink); }
+
+  /* ---------- Comparison ---------- */
+  .cmp .card-pad { padding: 22px 24px 24px; }
+  .cmp-row { margin-top: 14px; }
+  .cmp-row:first-of-type { margin-top: 16px; }
+  .cmp-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+  .cmp-name { font-size: 13px; font-weight: 550; color: var(--ink-2); display: flex; align-items: center; gap: 7px; }
+  .cmp-name.active { color: var(--ink); font-weight: 650; }
+  .cmp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+  .cmp-name.active .cmp-dot { background: var(--accent); }
+  .cmp-val { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .bar-track { height: 8px; background: var(--surface); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--ink-3); border-radius: 999px; transition: width .35s cubic-bezier(.4,0,.2,1); }
+  .cmp-row.active .bar-fill { background: var(--accent); }
+
+  /* ---------- Method / footer ---------- */
+  .method { margin-top: 8px; }
+  .method summary { cursor: pointer; font-size: 13px; font-weight: 550; color: var(--ink-2); list-style: none; display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+  .method summary::-webkit-details-marker { display: none; }
+  .method summary .tw { transition: transform .2s ease; color: var(--ink-3); }
+  .method[open] summary .tw { transform: rotate(90deg); }
+  .method .body { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; margin-top: 12px; }
+  .method .body ul { margin: 8px 0 0 16px; }
+  .method .body li { margin-bottom: 5px; }
+  .method .body code { background: var(--surface); padding: 1px 5px; border-radius: 4px; font-size: 11.5px; }
+
+  footer.foot { border-top: 1px solid var(--line); padding: 24px 0 40px; }
+  footer.foot p { font-size: 11.5px; color: var(--ink-3); line-height: 1.6; max-width: 860px; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .result { position: static; }
+    .seg { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 25px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <img src="asuno_logo.jpeg" alt="asuno" />
+      <span class="sep"></span>
+      <span class="ctx">Kostenschätzung</span>
+    </div>
+    <div class="top-meta">Dokumenten-Assistent · Stand Mai 2026</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <h1>Kostenrechner Dokumenten-Assistent</h1>
+    <p>Verschieben Sie die Regler für Nutzung und Datenmenge und wählen Sie ein Sprachmodell – die geschätzten Kosten werden in Echtzeit berechnet. Die Voreinstellung entspricht den Eckdaten des Angebots.</p>
+  </section>
+
+  <div class="grid">
+
+    <!-- ============ CONTROLS ============ -->
+    <div class="card card-pad">
+      <div class="card-title">Eingabefaktoren</div>
+      <div class="card-sub">Nutzungsverhalten, Datenmenge und Modellwahl</div>
+
+      <!-- Model selector -->
+      <div class="seg-label">
+        <span class="ctrl-name">Sprachmodell</span>
+      </div>
+      <div class="seg" id="models"></div>
+
+      <!-- Sliders -->
+      <div class="sliders" id="sliders"></div>
+
+      <div class="reset-row">
+        <span class="reset-note">Voreinstellung = Eckdaten (100 Nutzer · 20 Anfragen · 100 Dokumente)</span>
+        <button class="btn-reset" id="reset">Zurücksetzen</button>
+      </div>
+    </div>
+
+    <!-- ============ RESULTS ============ -->
+    <div class="result">
+
+      <div class="total-card">
+        <div class="lbl">Laufende Kosten / Monat</div>
+        <div class="big"><span id="totalMonth">–</span></div>
+        <div class="once">
+          <span class="k">Einmalig · Dokumentenverarbeitung (OCR)</span>
+          <span class="v" id="onceCost">–</span>
+        </div>
+      </div>
+
+      <div class="chips">
+        <div class="chip">
+          <div class="k">Anfragen / Monat</div>
+          <div class="v" id="reqMonth">–</div>
+        </div>
+        <div class="chip">
+          <div class="k">Seiten gesamt</div>
+          <div class="v" id="pagesTotal">–</div>
+        </div>
+      </div>
+
+      <div class="card breakdown">
+        <div class="card-pad">
+          <div class="bd-group-title">Infrastruktur</div>
+          <div class="bd-row"><span class="k">Datenbank (PostgreSQL inkl. Vektor-Index)</span><span class="v" id="bdDb">–</span></div>
+          <div class="bd-row"><span class="k">Server / Application Hosting</span><span class="v" id="bdHost">–</span></div>
+          <div class="bd-row"><span class="k">Speicher & Backups</span><span class="v" id="bdStore">–</span></div>
+          <div class="bd-row"><span class="k">Monitoring & Logging</span><span class="v" id="bdMon">–</span></div>
+          <div class="bd-row bd-sub"><span class="k">Summe Infrastruktur</span><span class="v" id="bdInfra">–</span></div>
+
+          <div class="bd-group-title">API / Sprachmodell</div>
+          <div class="bd-row"><span class="k" id="bdApiName">–</span><span class="v" id="bdApi">–</span></div>
+
+          <div class="bd-row bd-total"><span class="k">Gesamt / Monat</span><span class="v" id="bdTotal">–</span></div>
+        </div>
+      </div>
+
+      <div class="card cmp">
+        <div class="card-pad">
+          <div class="card-title">Modellvergleich</div>
+          <div class="card-sub">Gesamtkosten / Monat bei aktuellen Einstellungen</div>
+          <div id="cmp"></div>
+        </div>
+      </div>
+
+      <details class="method">
+        <summary><span class="tw">▶</span> Methodik &amp; Annahmen</summary>
+        <div class="body">
+          Die Schätzung skaliert die Eckdaten des Angebots linear mit der Nutzung. Anker (Voreinstellung): 44.000 Anfragen/Monat, 3.000 Seiten, 55 € Infrastruktur.
+          <ul>
+            <li><strong>API-Kosten</strong> skalieren proportional zu den Anfragen/Monat. Raten je 1.000 Anfragen: GPT-5 mini ≈ <code>2,05 €</code>, Gemini 2.5 Flash ≈ <code>2,50 €</code>, GPT-5.5 ≈ <code>34,09 €</code>.</li>
+            <li><strong>Infrastruktur</strong> = fixer Grundanteil + variabler Anteil. Datenbank &amp; Speicher skalieren <strong>leicht unterlinear</strong> mit der Seitenzahl (<code>Faktor^0,85</code>); reale DB-/Storage-Preise sind eher linear, die Skaleneffekte im kleinen Bereich deckt bereits der fixe Grundanteil ab. Hosting &amp; Monitoring skalieren linear mit den Anfragen. Bei Voreinstellung exakt 55 €.</li>
+            <li><strong>OCR (einmalig)</strong> skaliert proportional mit der Gesamtseitenzahl (≈ 5 € pro 3.000 Seiten) – jede Seite wird einmal verarbeitet.</li>
+            <li><strong>Anfragen/Monat</strong> = Nutzer × Anfragen/Tag × Arbeitstage.</li>
+          </ul>
+        </div>
+      </details>
+
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>
+      Die geschätzten Kosten können je nach realer Token-Nutzung, Dokumentgrößen, Nutzungsverhalten und gewähltem Infrastruktur-Setup abweichen. Schätzung auf Basis veröffentlichter Preise (Stand Mai 2026). Die Infrastruktur ist anbieterunabhängig; gleichwertige Alternativen können eingesetzt werden. Alle Beträge sind kaufmännisch gerundet. · asuno
+    </p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* ---------- Baseline anchors (aus dem Angebot) ---------- */
+const BASE = {
+  users: 100, reqPerUserDay: 20, workdays: 22,   // → 44.000 Anfragen/Monat
+  docs: 100, pagesPerDoc: 30,                      // → 3.000 Seiten
+  requests: 44000, pages: 3000, infra: 55, ocr: 5
+};
+
+/* ---------- Modelle (API € / Monat bei Baseline) ---------- */
+const MODELS = [
+  { id: "gpt5mini", name: "GPT-5 mini", tag: "gewählt · empfohlen", apiBase: 90,  chosen: true },
+  { id: "gemini",   name: "Gemini 2.5 Flash", tag: "Alternative", apiBase: 110, chosen: false },
+  { id: "gpt55",    name: "GPT-5.5", tag: "Flaggschiff", apiBase: 1500, chosen: false }
+];
+
+/* ---------- Slider-Definitionen ---------- */
+const SLIDERS = [
+  { id:"users",         name:"Anzahl Nutzer",            min:1,  max:1000, step:1,  def:100, unit:"" },
+  { id:"reqPerUserDay", name:"Anfragen / Nutzer / Tag",  min:1,  max:100,  step:1,  def:20,  unit:"" },
+  { id:"workdays",      name:"Arbeitstage / Monat",      min:1,  max:31,   step:1,  def:22,  unit:"Tage" },
+  { id:"docs",          name:"Anzahl Dokumente",         min:1,  max:5000, step:1,  def:100, unit:"" },
+  { id:"pagesPerDoc",   name:"Ø Seiten / Dokument",      min:1,  max:200,  step:1,  def:30,  unit:"Seiten" }
+];
+
+let state = Object.fromEntries(SLIDERS.map(s => [s.id, s.def]));
+let activeModel = "gpt5mini";
+
+/* Milde unterlineare Skalierung der seitenabhängigen Infrastruktur.
+   Hinweis: reale DB-/Storage-Listenpreise sind eher linear; die Skaleneffekte
+   im kleinen Bereich bildet bereits der fixe Grundanteil ab. 0,85 = konservative
+   leichte Degression. 1 = linear, <1 = unterlinear. */
+const PAGE_EXP = 0.85;
+
+/* ---------- Formatierung ---------- */
+const fmtEUR = (n) => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 }).format(Math.round(n)) + " €";
+const fmtNum = (n) => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 }).format(Math.round(n));
+
+/* ---------- Berechnung ---------- */
+function compute(modelId) {
+  const requests = state.users * state.reqPerUserDay * state.workdays;
+  const pages    = state.docs * state.pagesPerDoc;
+  const rReq = requests / BASE.requests;       // Anfragen-Faktor (linear)
+  const rPag = pages / BASE.pages;             // Seiten-Faktor (für OCR, proportional)
+  const rPagSub = Math.pow(rPag, PAGE_EXP);    // Seiten-Faktor mit Skaleneffekten (unterlinear)
+
+  // Infrastruktur: fixer Grundanteil + variabler Anteil (Summe = 55 € bei Baseline)
+  const db   = 10 + 15 * rPagSub;  // Datenbank / Vektor-Index ~ Seiten (unterlinear)
+  const host =  8 + 12 * rReq;     // Hosting ~ Anfragen (linear)
+  const stor =  1 +  4 * rPagSub;  // Speicher & Backups ~ Seiten (unterlinear)
+  const mon  =  4 +  1 * rReq;     // Monitoring ~ Anfragen (linear)
+  const infra = db + host + stor + mon;
+
+  const model = MODELS.find(m => m.id === modelId);
+  const api = model.apiBase * rReq;
+
+  const ocr = BASE.ocr * rPag;
+
+  return { requests, pages, db, host, stor, mon, infra, api, total: infra + api, ocr, model };
+}
+
+/* ---------- Render ---------- */
+function render() {
+  const r = compute(activeModel);
+
+  document.getElementById("totalMonth").innerHTML = fmtEUR(r.total) + ' <small>/ Monat</small>';
+  document.getElementById("onceCost").textContent = "ca. " + fmtEUR(r.ocr);
+  document.getElementById("reqMonth").textContent = fmtNum(r.requests);
+  document.getElementById("pagesTotal").textContent = fmtNum(r.pages);
+
+  document.getElementById("bdDb").textContent    = fmtEUR(r.db);
+  document.getElementById("bdHost").textContent  = fmtEUR(r.host);
+  document.getElementById("bdStore").textContent = fmtEUR(r.stor);
+  document.getElementById("bdMon").textContent   = fmtEUR(r.mon);
+  document.getElementById("bdInfra").textContent = fmtEUR(r.infra);
+  document.getElementById("bdApiName").textContent = r.model.name;
+  document.getElementById("bdApi").textContent   = fmtEUR(r.api);
+  document.getElementById("bdTotal").textContent = fmtEUR(r.total);
+
+  // Modellvergleich
+  const totals = MODELS.map(m => ({ m, total: compute(m.id).total }));
+  const max = Math.max(...totals.map(t => t.total));
+  document.getElementById("cmp").innerHTML = totals.map(t => {
+    const active = t.m.id === activeModel ? " active" : "";
+    const w = max > 0 ? (t.total / max) * 100 : 0;
+    return `<div class="cmp-row${active}">
+        <div class="cmp-head">
+          <span class="cmp-name${active}"><span class="cmp-dot"></span>${t.m.name}</span>
+          <span class="cmp-val">${fmtEUR(t.total)}</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${w}%"></div></div>
+      </div>`;
+  }).join("");
+}
+
+/* ---------- Modell-Buttons ---------- */
+function buildModels() {
+  const host = document.getElementById("models");
+  host.innerHTML = MODELS.map(m => `
+    <button data-model="${m.id}" aria-pressed="${m.id === activeModel}">
+      ${m.chosen ? '<span class="badge-chosen">gewählt</span>' : ''}
+      <div class="m-name">${m.name}</div>
+      <div class="m-tag">${m.tag}</div>
+      <div class="m-price">API ab ${fmtEUR(m.apiBase)}/Mon.</div>
+    </button>`).join("");
+  host.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      activeModel = b.dataset.model;
+      host.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.model === activeModel));
+      render();
+    });
+  });
+}
+
+/* ---------- Slider-Bau ---------- */
+function buildSliders() {
+  const host = document.getElementById("sliders");
+  host.innerHTML = SLIDERS.map(s => `
+    <div class="ctrl">
+      <div class="ctrl-head">
+        <span class="ctrl-name">${s.name}</span>
+        <span class="ctrl-val"><span id="val-${s.id}">${fmtNum(s.def)}</span>${s.unit ? `<small>${s.unit}</small>` : ''}</span>
+      </div>
+      <input type="range" id="rng-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.def}" />
+    </div>`).join("");
+  SLIDERS.forEach(s => {
+    const rng = document.getElementById("rng-" + s.id);
+    rng.addEventListener("input", () => {
+      state[s.id] = Number(rng.value);
+      document.getElementById("val-" + s.id).textContent = fmtNum(rng.value);
+      render();
+    });
+  });
+}
+
+function reset() {
+  SLIDERS.forEach(s => {
+    state[s.id] = s.def;
+    document.getElementById("rng-" + s.id).value = s.def;
+    document.getElementById("val-" + s.id).textContent = fmtNum(s.def);
+  });
+  activeModel = "gpt5mini";
+  document.querySelectorAll("#models button").forEach(x => x.setAttribute("aria-pressed", x.dataset.model === activeModel));
+  render();
+}
+
+document.getElementById("reset").addEventListener("click", reset);
+
+buildModels();
+buildSliders();
+render();
+</script>
+</body>
+</html>
